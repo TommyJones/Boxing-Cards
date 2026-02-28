@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0d0d">
+<title>Boxing Session Cards</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #0d0d0d;
+    color: #fff;
+    font-family: -apple-system, 'Helvetica Neue', Helvetica, sans-serif;
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    display: flex;
+    flex-direction: column;
+    overscroll-behavior: none;
+  }
+  #app { display: flex; flex-direction: column; min-height: 100vh; min-height: -webkit-fill-available; }
+
+  /* Header */
+  #header {
+    background: #111;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 16px 16px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  #header-label {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  #session-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .session-btn {
+    padding: 6px 13px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: transparent;
+    color: rgba(255,255,255,0.55);
+  }
+
+  /* Session title */
+  #session-header {
+    padding: 16px 16px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  #session-title-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  #session-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+  #session-subtitle { font-size: 10px; color: rgba(255,255,255,0.3); letter-spacing: 0.06em; }
+
+  /* Round tabs */
+  #round-tabs {
+    display: flex;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .round-btn {
+    flex: 1;
+    padding: 11px 6px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: rgba(255,255,255,0.35);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .round-btn.active { color: #fff; background: rgba(255,255,255,0.04); }
+
+  /* Round content */
+  #round-content {
+    flex: 1;
+    padding: 18px 16px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #round-header { margin-bottom: 16px; }
+  #round-label {
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  #round-tagline {
+    font-family: Georgia, serif;
+    font-size: 16px;
+    font-style: italic;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.4;
+  }
+
+  /* Phase cards */
+  .phase-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 14px 15px;
+    margin-bottom: 9px;
+  }
+  .phase-header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 7px;
+    flex-wrap: wrap;
+  }
+  .phase-duration {
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    opacity: 0.9;
+    white-space: nowrap;
+  }
+  .phase-label {
+    font-family: Georgia, serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: #fff;
+  }
+  .phase-instruction {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.65;
+    margin-bottom: 0;
+  }
+  .option-item {
+    border-left: 2px solid;
+    padding-left: 11px;
+    margin-top: 9px;
+    margin-left: 3px;
+  }
+  .option-name {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin-bottom: 3px;
+  }
+  .option-detail {
+    font-size: 12px;
+    color: rgba(255,255,255,0.62);
+    line-height: 1.6;
+  }
+
+  /* Coach note */
+  .coach-note {
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: 6px;
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+  }
+  .coach-note-text {
+    font-size: 12px;
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* Nav */
+  #round-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    margin-bottom: 8px;
+  }
+  .nav-btn {
+    padding: 9px 20px;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 4px;
+    background: transparent;
+    color: rgba(255,255,255,0.55);
+    font-size: 13px;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    min-width: 80px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav-btn:disabled { color: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.06); cursor: default; }
+  #round-counter { font-size: 10px; color: rgba(255,255,255,0.22); letter-spacing: 0.08em; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="header">
+    <div id="header-label">Boxing Session Cards</div>
+    <div id="session-tabs"></div>
+  </div>
+  <div id="session-header">
+    <div id="session-title-row">
+      <div id="session-title"></div>
+      <div id="session-subtitle"></div>
+    </div>
+  </div>
+  <div id="round-tabs"></div>
+  <div id="round-content">
+    <div id="round-header">
+      <div id="round-label"></div>
+      <div id="round-tagline"></div>
+    </div>
+    <div id="phases"></div>
+    <div id="coach-note-container"></div>
+    <div id="round-nav">
+      <button class="nav-btn" id="prev-btn" onclick="changeRound(-1)">← Prev</button>
+      <span id="round-counter"></span>
+      <button class="nav-btn" id="next-btn" onclick="changeRound(1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const sessions = [
+  {
+    id: "shadow",
+    label: "Shadow",
+    title: "Shadowboxing",
+    subtitle: "2 Rounds · Mental Framework First",
+    color: "#C8A96E",
+    rounds: [
+      {
+        number: 1,
+        focus: "Footwork & Position",
+        tagline: "Get there. Stop. Hit. Leave.",
+        phases: [
+          {
+            duration: "0:00 – 2:30",
+            label: "Drill Block",
+            instruction: "Pick ONE of the following and repeat it 15–20 times with full intention:",
+            options: [
+              { name: "In-Out Timing", detail: "Move in → full stop → 1-2 or 1-2-3 → move out. Rule: zero punches while moving. Planted feet only." },
+              { name: "Angle Exit Left", detail: "Step in → combo ending in left hook → small pivot off front foot to 45° left → freeze and check balance." },
+              { name: "Angle Exit Right", detail: "Step in → 1-2 → push off front foot to the right → reset stance. Keep it small. Smaller than feels natural." }
+            ]
+          },
+          { duration: "2:30 – 3:00", label: "Freestyle", instruction: "No rules. No thinking. Go. This is your read on what's actually automatic." }
+        ],
+        coachNote: "Your ghost opponent steps in. You plant, hit, exit. Every rep."
+      },
+      {
+        number: 2,
+        focus: "Left Hook Development",
+        tagline: "Shoulder first, fist second.",
+        phases: [
+          {
+            duration: "0:00 – 2:30",
+            label: "Drill Block",
+            instruction: "Pick ONE of the following:",
+            options: [
+              { name: "Hook off the Jab", detail: "Jab → weight shifts slightly forward → short hook from that shifted weight. Elbow at shoulder height, fist doesn't pass centerline. Start slow — you're training the weight transfer, not the punch speed." },
+              { name: "Body–Head Hook", detail: "3-body → 3-head. Same timing, same arm path. What changes: elbow angle and knee bend. Drill the transition. Feel the difference." },
+              { name: "1-2-3 with Shoulder", detail: "You know this combo. Now throw it with explicit intent: left shoulder drives the hook, not the arm. If it feels the same as before, the shoulder isn't engaged yet." }
+            ]
+          },
+          { duration: "2:30 – 3:00", label: "Freestyle", instruction: "No rules. No thinking. Go." }
+        ],
+        coachNote: "Ghost throws a jab. You slip outside, plant, left hook to body, right hand, exit."
+      }
+    ]
+  },
+  {
+    id: "profile-a",
+    label: "Profile A",
+    title: "Jab & Right Hand",
+    subtitle: "4 Rounds · Maintain Your Strengths",
+    color: "#4A90A4",
+    rounds: [
+      {
+        number: 1, focus: "Jab Fundamentals", tagline: "Your strongest punch. Keep it sharp.",
+        phases: [
+          { duration: "0:00 – 1:00", label: "Jab", instruction: "Single jab. Reset. Focus on snap and retraction speed — hand back to guard before the bag stops moving." },
+          { duration: "1:00 – 2:00", label: "Double Jab", instruction: "First jab measures distance. Second jab lands. Different purposes, different intentions." },
+          { duration: "2:00 – 3:00", label: "Double Jab – Cross", instruction: "Set up the cross with the double jab. Cross lands with full hip rotation and back heel drive." }
+        ]
+      },
+      {
+        number: 2, focus: "Jab + Defensive Response", tagline: "Hit, then deal with what comes back.",
+        phases: [
+          { duration: "0:00 – 1:00", label: "Jab → Lead Slip → Jab", instruction: "Jab, slip outside (head off centerline), jab from the slipped position. That second jab comes from a different angle." },
+          { duration: "1:00 – 2:00", label: "Double Jab → Cross → Rear Slip → Cross", instruction: "Throw the combo, then slip inside and follow with the cross. The slip is small and the cross fires immediately from it." },
+          { duration: "2:00 – 3:00", label: "Jab → Lead Slip → Jab → Rear Slip → Cross", instruction: "Full defensive combo. This is rhythm work — the slips are part of the sequence, not pauses between punches." }
+        ]
+      },
+      {
+        number: 3, focus: "Right Hand Integration", tagline: "The jab creates it. The right hand ends it.",
+        phases: [
+          { duration: "0:00 – 1:00", label: "Jab → Lead Hook", instruction: "Jab loads the weight shift. Hook fires from that shift. Short, compact. Elbow up." },
+          { duration: "1:00 – 2:00", label: "Jab → Cross → Jab → Cross", instruction: "Double 1-2. Second cross has more commitment — first combo sets the range." },
+          { duration: "2:00 – 3:00", label: "Double Jab → Cross → Lead Body Hook", instruction: "Knee bend on the body hook. Don't lean — drop your level." }
+        ]
+      },
+      {
+        number: 4, focus: "Full Combo Integration", tagline: "Everything together. Plant before you throw.",
+        phases: [
+          { duration: "0:00 – 1:00", label: "Double Jab → Cross", instruction: "Your workhorse. Crisp. Reset after every rep." },
+          { duration: "1:00 – 2:00", label: "Lead Body Hook → Lead Hook → Cross", instruction: "3-body to 3-head to 2. Level change down and back up. This is a short, inside combination." },
+          { duration: "2:00 – 3:00", label: "Full Combo", instruction: "Double jab → cross → lead body hook → lead hook → cross. Your 5-punch. Rhythm, not speed — let each punch land before the next fires." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "profile-b",
+    label: "Profile B",
+    title: "Left Hook Focus",
+    subtitle: "4 Rounds · Build Your Weakest Weapon",
+    color: "#C0392B",
+    rounds: [
+      {
+        number: 1, focus: "Hook Setup & Structure", tagline: "Build the pattern before you build the power.",
+        phases: [
+          { duration: "0:00 – 1:00", label: "Jab → Lead Hook (1-3)", instruction: "Jab shifts weight forward. Hook short and compact off that shift. No windup. Elbow at shoulder height." },
+          { duration: "1:00 – 2:00", label: "Double Jab → Cross → Lead Body Hook", instruction: "Drop your level for the body hook. Bend the knees — don't tilt at the waist." },
+          { duration: "2:00 – 3:00", label: "Lead Body Hook → Lead Hook → Cross (3b-3-2)", instruction: "Short inside combo. Body hook drops them, head hook turns them, cross finishes. Stay tight." }
+        ],
+        coachNote: "Every hook this round: shoulder drives it. Feel the torso rotate."
+      },
+      {
+        number: 2, focus: "Hook Timing & Defense", tagline: "The counter hook is your best hook.",
+        phases: [
+          { duration: "0:00 – 1:00", label: "Jab → Cross → Lead Hook (1-2-3)", instruction: "Classic. But the hook is the point of this drill. Make the jab and cross fast and short so the hook gets full commitment." },
+          { duration: "1:00 – 2:00", label: "Cross → Lead Hook → Cross (2-3-2)", instruction: "Lead with the right. Hook off the cross's weight transfer. Follow with a straight right back to center." },
+          { duration: "2:00 – 3:00", label: "Jab → Cross → Roll → Lead Body Hook → Lead Hook + Pivot Left", instruction: "Your combo: 1-2-roll-3b-3 with pivot. The pivot left happens on the hook. Front foot rotates, create the angle." }
+        ],
+        coachNote: "After the roll, you're inside. The body hook is natural from there. Don't skip the pivot."
+      },
+      {
+        number: 3, focus: "Hook Power Development", tagline: "Slow is smooth. Smooth is powerful.",
+        phases: [
+          { duration: "0:00 – 1:00", label: "Isolated Lead Hook", instruction: "Slow reps. Feel the full kinetic chain: push off back foot → hip rotation → torso → shoulder → fist. Each rep deliberate." },
+          { duration: "1:00 – 2:00", label: "Body–Head Hook Transitions", instruction: "3-body → 3-head, repeat. Same timing, same arm path. Change elbow angle and knee bend. Drill the transition 15–20 times." },
+          { duration: "2:00 – 3:00", label: "Jab → Lead Hook (power focus)", instruction: "Fewer reps, more weight. Each hook is a committed shot. Jab lands, you explode into the hook." }
+        ],
+        coachNote: "If it feels like an arm punch, reset and start from the hip."
+      },
+      {
+        number: 4, focus: "Full Integration", tagline: "Every combo ends with the hook.",
+        phases: [
+          { duration: "0:00 – 1:00", label: "Double Jab → Cross → Lead Body Hook → Lead Hook → Cross", instruction: "Your 5-punch. Hook is not an afterthought — it's the climax of the sequence." },
+          { duration: "1:00 – 2:00", label: "Jab → Lead Hook → Cross → Lead Hook (1-3-2-3)", instruction: "Hook bookends the combination. Second hook is the finisher." },
+          { duration: "2:00 – 3:00", label: "Freestyle — hook obsession", instruction: "No fixed combos. Every sequence must include at least one committed left hook. If you throw without one, you cheated." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "profile-d",
+    label: "Profile D",
+    title: "Jab & Rhythm",
+    subtitle: "2 Rounds · Double End Bag · Read the Rebound",
+    color: "#E8A838",
+    rounds: [
+      {
+        number: 1, focus: "Jab Rhythm & Timing", tagline: "Hit it. Watch it. Hit it again.",
+        phases: [
+          { duration: "0:00 – 0:45", label: "Single Jab Calibration", instruction: "Jab once. Let the bag complete its full swing out and back. Jab again only when it returns to center. You're not keeping rhythm yet — you're learning the bag's cycle at your range. Find the distance where your jab lands clean without you reaching." },
+          { duration: "0:45 – 1:30", label: "Double Jab Rhythm", instruction: "Double jab, pause, double jab. First jab is range-finder, second jab lands. After the double, let the bag settle one full beat before repeating. You're establishing a rhythmic pulse — in, in, pause. In, in, pause. Don't rush the pause." },
+          { duration: "1:30 – 2:15", label: "Jab → Cross", instruction: "Jab, cross, pause. Two punches within the same rebound window — jab lands, cross fires immediately before the bag swings back. If the bag hits you on the cross, you're too slow or too close. Adjust range, not speed." },
+          { duration: "2:15 – 3:00", label: "Rhythm Freestyle", instruction: "Singles and doubles only. No combos longer than two punches. Your only rule: never throw when the bag is coming at you. Hit → watch → hit. If you lose the rhythm, reset with two single jabs and rebuild." }
+        ],
+        coachNote: "The bag tells you when. Stop deciding and start listening."
+      },
+      {
+        number: 2, focus: "Jab as a Range Tool", tagline: "The jab isn't a punch. It's a question.",
+        phases: [
+          { duration: "0:00 – 0:45", label: "Jab → Pivot Left", instruction: "Jab, small pivot left off the front foot, reset. You're not exiting — you're changing the angle and re-establishing range. The bag swings slightly off-center after the pivot. Find it again. Jab. This teaches your jab to work from different positions, not just straight in." },
+          { duration: "0:45 – 1:30", label: "Jab → Pivot Right", instruction: "Same drill, opposite direction. Jab, small step-pivot right, find the bag from the new angle. These two pivots are the angle exits from Profile C applied to the double end bag — same movement, now with a target that moves back." },
+          { duration: "1:30 – 2:15", label: "Double Jab → Cross → Pivot", instruction: "Your longest combo this round: double jab, cross, exit to either side. The pivot happens on or just after the cross. Don't pick the same exit every time — alternate or decide based on where your weight naturally goes after the cross." },
+          { duration: "2:15 – 3:00", label: "Freestyle with Exit Rule", instruction: "Jabs and crosses only. Every sequence ends with a small pivot or exit step. Bag comes back, you're not where it expects. Re-establish, throw again. This is the closest thing to sparring footwork you can drill solo." }
+        ],
+        coachNote: "After the pivot: find the bag before you throw. Don't guess. See it, then hit it."
+      }
+    ]
+  },
+  {
+    id: "profile-e",
+    label: "Profile E",
+    title: "Counter-Punching",
+    subtitle: "2 Rounds · Double End Bag · Don't Be There",
+    color: "#9B59B6",
+    rounds: [
+      {
+        number: 1, focus: "Slip & Fire", tagline: "The bag throws first. You answer.",
+        phases: [
+          { duration: "0:00 – 0:45", label: "Slip Outside → Jab", instruction: "Let the bag swing back toward you. Slip outside (head moves off centerline to your lead side) as it arrives. Immediately jab from the slipped position. You're not waiting for the slip to finish — the jab fires during or just after the head movement. Slow this down until the sequence is smooth before adding speed." },
+          { duration: "0:45 – 1:30", label: "Slip Inside → Cross", instruction: "Bag returns. Slip inside (head moves to your rear side). Cross fires immediately. The slip inside puts your right shoulder forward — use that. The cross should feel shorter and more loaded from this position than from your normal stance." },
+          { duration: "1:30 – 2:15", label: "Slip Outside → Jab → Cross", instruction: "Full counter sequence: slip outside, jab from slipped position, cross. Three actions within one rebound window. If you can't fit the cross before the bag returns, drop back to slip-jab only and add the cross when the first two are automatic." },
+          { duration: "2:15 – 3:00", label: "Alternate Slips", instruction: "Let the bag dictate. Slip outside once, slip inside next. Attach a jab to the outside slip, a cross to the inside slip. You're now reading the bag as if it's throwing punches — your defense and counter are one continuous motion. Don't telegraph which way you're slipping." }
+        ],
+        coachNote: "You leave your head exposed when you slip. Rear hand stays high on every outside slip. Non-negotiable."
+      },
+      {
+        number: 2, focus: "Roll & Counter", tagline: "Under it. Through it. Fire.",
+        phases: [
+          { duration: "0:00 – 0:45", label: "Roll → Lead Hook", instruction: "Jab the bag to start the cycle. As it returns, roll under it (small u-shape with your upper body, knees bend slightly). Come up on the outside and fire the lead hook. The hook should land as you complete the roll — not after. If you're waiting to finish the roll first, you're slow." },
+          { duration: "0:45 – 1:30", label: "Roll → Lead Hook → Cross", instruction: "Same roll, now add the cross after the hook. Roll → hook → cross. You're inside after the roll — these are short, tight punches. Don't reach. If your cross is an arm punch here, step slightly back to re-establish range before firing it." },
+          { duration: "1:30 – 2:15", label: "Jab → Roll → Lead Hook → Cross", instruction: "Full sequence: jab to initiate, bag returns, roll, hook, cross. This is your 1-roll-3-2 from shadowboxing, but now there's a target that swings back at you. The jab's purpose here is to set the bag in motion — think of it as throwing the opponent's punch for them." },
+          { duration: "2:15 – 3:00", label: "Freestyle — Defense First", instruction: "One rule: you cannot throw first. Every sequence starts with a slip or roll in response to the returning bag. Defense triggers the offense. If you catch yourself initiating with a punch instead of a defensive move, reset. This is the hardest 45 seconds of the workout." }
+        ],
+        coachNote: "Defense first in the last phase is deliberately uncomfortable. That discomfort is the point — it's retraining your instinct order."
+      }
+    ]
+  },
+  {
+    id: "profile-c",
+    label: "Profile C",
+    title: "Footwork & Exit",
+    subtitle: "4 Rounds · Plant. Throw. Leave.",
+    color: "#27AE60",
+    rounds: [
+      {
+        number: 1, focus: "The Stop Rule", tagline: "No punch lands while you're moving.",
+        phases: [
+          { duration: "0:00 – 1:00", label: "Jab with Full Stop", instruction: "Move to the bag. Full stop. Jab. Move back. If your feet weren't planted when the jab landed, the rep doesn't count." },
+          { duration: "1:00 – 2:00", label: "Double Jab → Cross with Full Stop", instruction: "Same rule. Move in, stop, throw the combo, exit. Pause between the exit and the next move-in." },
+          { duration: "2:00 – 3:00", label: "1-2-3 with Full Stop + Exit Step", instruction: "After the hook, one deliberate exit step. You choose direction each rep. Get in the habit of thinking 'where am I going?' before you throw." }
+        ],
+        coachNote: "Your coach said you move too much. This is the fix. It will feel slow. That's correct."
+      },
+      {
+        number: 2, focus: "Angle Exits", tagline: "Leave where they're not looking.",
+        phases: [
+          { duration: "0:00 – 1:00", label: "1-2 → Exit Right", instruction: "Cross fires, back foot pushes right. Small step — you're moving 18 inches, not 3 feet. Reset. Repeat." },
+          { duration: "1:00 – 2:00", label: "1-2-3 → Exit Left (pivot on hook)", instruction: "Hook lands, front foot pivots left. Your back foot follows minimally. Freeze after the pivot. Check your balance and guard position." },
+          { duration: "2:00 – 3:00", label: "Alternating exits", instruction: "Throw a combo, call your exit direction in your head before the last punch. Exit right one rep, exit left the next. Build the decision-making habit." }
+        ],
+        coachNote: "Small exits are good exits. Big exits = chasing your balance = getting hit."
+      },
+      {
+        number: 3, focus: "In-Range Combos", tagline: "Already there. Don't waste it.",
+        phases: [
+          { duration: "0:00 – 1:00", label: "Lead Body Hook → Lead Hook → Cross", instruction: "Inside combo. No footwork in — you're already there. Throw, exit. Your level change on the body hook drops you into range for the head hook." },
+          { duration: "1:00 – 2:00", label: "Jab → Cross → Roll → Lead Body Hook → Lead Hook", instruction: "The roll is a position change, not just defense. After the roll you're inside — exploit it immediately." },
+          { duration: "2:00 – 3:00", label: "Double Jab → Cross → Lead Body Hook → Lead Hook → Cross + Exit", instruction: "Your 5-punch into a committed exit step. This is the full sequence: get in, plant, throw the 5, leave clean." }
+        ]
+      },
+      {
+        number: 4, focus: "Rhythm & Spontaneity", tagline: "Structure internalized. Now trust it.",
+        phases: [
+          { duration: "0:00 – 1:00", label: "Double Jab → Cross", instruction: "Simple. Perfect form. Perfect exit. This is your reset combo when you need to recalibrate in sparring." },
+          { duration: "1:00 – 2:00", label: "Call your own combos", instruction: "Pre-decide a combo before each move-in. Commit before you reach range. No deciding mid-combo. Plant, throw what you said you'd throw, exit." },
+          { duration: "2:00 – 3:00", label: "Freestyle with exit rule only", instruction: "One rule: every sequence ends with a deliberate exit step. Everything else is free. This is the only rule you carry into sparring." }
+        ],
+        coachNote: "The exit rule is the sparring rule. Not a drill rule."
+      }
+    ]
+  }
+];
+
+let activeSession = 0;
+let activeRound = 0;
+
+function render() {
+  const session = sessions[activeSession];
+  const round = session.rounds[activeRound];
+  const color = session.color;
+
+  // Session tabs
+  const tabsEl = document.getElementById('session-tabs');
+  tabsEl.innerHTML = sessions.map((s, i) => {
+    const active = i === activeSession;
+    return `<button class="session-btn" onclick="selectSession(${i})" style="
+      border-color: ${active ? s.color : 'rgba(255,255,255,0.12)'};
+      background: ${active ? s.color : 'transparent'};
+      color: ${active ? '#111' : 'rgba(255,255,255,0.55)'};
+    ">${s.label}</button>`;
+  }).join('');
+
+  // Session title
+  document.getElementById('session-title').textContent = session.title;
+  document.getElementById('session-title').style.color = color;
+  document.getElementById('session-subtitle').textContent = session.subtitle;
+
+  // Round tabs
+  const roundTabsEl = document.getElementById('round-tabs');
+  roundTabsEl.innerHTML = session.rounds.map((r, i) => {
+    const active = i === activeRound;
+    return `<button class="round-btn ${active ? 'active' : ''}" onclick="selectRound(${i})" style="
+      border-bottom-color: ${active ? color : 'transparent'};
+    ">Rd ${r.number}</button>`;
+  }).join('');
+
+  // Round header
+  document.getElementById('round-label').textContent = `Round ${round.number} · ${round.focus}`;
+  document.getElementById('round-label').style.color = color;
+  document.getElementById('round-tagline').textContent = `"${round.tagline}"`;
+
+  // Phases
+  const phasesEl = document.getElementById('phases');
+  phasesEl.innerHTML = round.phases.map(phase => {
+    const optionsHtml = (phase.options || []).map(opt => `
+      <div class="option-item" style="border-left-color: ${color};">
+        <div class="option-name" style="color: ${color};">${opt.name}</div>
+        <div class="option-detail">${opt.detail}</div>
+      </div>
+    `).join('');
+    return `
+      <div class="phase-card">
+        <div class="phase-header">
+          <span class="phase-duration" style="color: ${color};">${phase.duration}</span>
+          <span class="phase-label">${phase.label}</span>
+        </div>
+        ${phase.instruction ? `<p class="phase-instruction">${phase.instruction}</p>` : ''}
+        ${optionsHtml}
+      </div>
+    `;
+  }).join('');
+
+  // Coach note
+  const noteEl = document.getElementById('coach-note-container');
+  if (round.coachNote) {
+    noteEl.innerHTML = `
+      <div class="coach-note" style="background: ${color}18; border: 1px solid ${color}40;">
+        <span style="font-size:14px;">🥊</span>
+        <span class="coach-note-text" style="color: ${color};">${round.coachNote}</span>
+      </div>`;
+  } else {
+    noteEl.innerHTML = '';
+  }
+
+  // Nav
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  prevBtn.disabled = activeRound === 0;
+  nextBtn.disabled = activeRound === session.rounds.length - 1;
+  document.getElementById('round-counter').textContent = `${activeRound + 1} / ${session.rounds.length}`;
+
+  // Scroll to top of content
+  document.getElementById('round-content').scrollTop = 0;
+}
+
+function selectSession(i) {
+  activeSession = i;
+  activeRound = 0;
+  render();
+}
+
+function selectRound(i) {
+  activeRound = i;
+  render();
+}
+
+function changeRound(dir) {
+  const session = sessions[activeSession];
+  activeRound = Math.max(0, Math.min(session.rounds.length - 1, activeRound + dir));
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
